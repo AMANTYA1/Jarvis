@@ -20,17 +20,20 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Project folder dhundo
-        id: proj
+      - name: Project dhundo aur build karo
         run: |
-          for z in *.zip; do [ -f "$z" ] && unzip -oq "$z" -d _src; done
-          S=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -1)
-          echo "dir=$(dirname "$S")" >> "$GITHUB_OUTPUT"
-
-      - name: Build debug APK
-        working-directory: ${{ steps.proj.outputs.dir }}
-        run: gradle assembleDebug --no-daemon
+          for z in ./*.zip; do
+            if [ -f "$z" ]; then unzip -oq "$z" -d _src; fi
+          done
+          S=$(find . -name settings.gradle.kts -not -path "./.git/*" | awk '{print length, $0}' | sort -n | head -1 | cut -d' ' -f2-)
+          echo "Project: $S"
+          cd "$(dirname "$S")"
+          gradle assembleDebug --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/apk-out"
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/apk-out/"
 
       - uses: actions/upload-artifact@v4
         with:
           name: Jarvis-debug-apk
+          path: apk-out/*.apk
+          
